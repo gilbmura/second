@@ -1,0 +1,8 @@
+services:
+  - type: web
+    name: jamb-score-api
+    runtime: python
+    plan: free
+    rootDir: summative/API
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn prediction:app --host 0.0.0.0 --port $PORT

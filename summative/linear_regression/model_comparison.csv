@@ -1,0 +1,6 @@
+Model,Train RMSE,Test RMSE,Test MSE,Test MAE,Test R2
+Linear Regression (OLS),38.504,39.144,1532.256,31.511,0.365
+Linear Regression (SGD),38.508,39.181,1535.138,31.57,0.364
+Random Forest,30.318,40.035,1602.768,32.405,0.336
+Decision Tree,39.857,42.457,1802.625,34.553,0.253
+Baseline (predict the mean),47.222,49.143,2415.027,40.661,-0.001
