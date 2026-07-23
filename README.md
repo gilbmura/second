@@ -26,13 +26,10 @@ variable.
 
 | | |
 |---|---|
-| Swagger UI | `https://jamb-score-api.onrender.com/docs` |
-| Prediction endpoint | `POST https://jamb-score-api.onrender.com/predict` |
-| Retraining endpoint | `POST https://jamb-score-api.onrender.com/retrain` |
-| Model info | `GET https://jamb-score-api.onrender.com/model-info` |
-
-> Replace the host above with your own Render URL after deploying, in this README and in
-> `summative/FlutterApp/lib/api_service.dart` (`ApiService.baseUrl`).
+| Swagger UI | `https://second-iw3h.onrender.com/docs` |
+| Prediction endpoint | `POST https://second-iw3h.onrender.com/predict` |
+| Retraining endpoint | `POST https://second-iw3h.onrender.com/retrain` |
+| Model info | `GET https://second-iw3h.onrender.com/model-info` |
 
 Example request body:
 
@@ -110,11 +107,13 @@ The same rules are enforced by Pydantic in the API and validated in the Flutter 
 
 Configured explicitly in `summative/API/prediction.py`, not with blanket wildcards.
 
-* **Origins:** an explicit list (the local Flutter Web debug ports and the deployed front end)
-  plus a regex for `http://localhost:<port>`, because Flutter picks a random debug port. The API
-  is unauthenticated on free hosting, so an open `*` would let any page on the internet drive
-  traffic through it from a visitor's browser. The Android and iOS builds are native HTTP clients
-  and send no `Origin` header, so this restriction does not affect the graded mobile app.
+* **Origins:** a strict explicit list, ports 8080 and 3000 on `localhost`/`127.0.0.1` only.
+  No wildcard and no regex: a page served from any other port on the same machine fails the
+  preflight and is refused. This means Flutter Web must be launched with a pinned port,
+  `flutter run -d chrome --web-port 8080`. The API is unauthenticated on free hosting, so a
+  looser policy would let any page on the internet drive traffic through it from a visitor's
+  browser. The Android and iOS builds are native HTTP clients and send no `Origin` header, so
+  CORS does not apply to them and the graded mobile app is unaffected.
 * **Methods:** `GET`, `POST`, `OPTIONS` only. `PUT`, `PATCH` and `DELETE` are refused because
   nothing in the API can be updated or deleted.
 * **Headers:** `Content-Type` and `Accept` only, the minimum needed to post and receive JSON.
@@ -202,6 +201,8 @@ cd summative/FlutterApp
 flutter create .          # generates the android/ and ios/ platform folders
 flutter pub get
 flutter run               # with an emulator running or a device connected
+# For Flutter Web the port must be pinned, only 8080 (and 3000) pass the API's CORS policy:
+flutter run -d chrome --web-port 8080
 ```
 
 Then:

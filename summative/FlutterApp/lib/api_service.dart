@@ -7,7 +7,7 @@ import 'package:http/http.dart' as http;
 /// Replace [baseUrl] with your own deployment URL. Swagger UI lives at
 /// "$baseUrl/docs" and the prediction endpoint is "$baseUrl/predict".
 class ApiService {
-  static const String baseUrl = 'https://jamb-score-api.onrender.com';
+  static const String baseUrl = 'https://second-iw3h.onrender.com';
   static const String predictPath = '/predict';
 
   /// POSTs one student record and returns the decoded response body.

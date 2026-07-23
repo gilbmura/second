@@ -75,13 +75,15 @@ app = FastAPI(
 # CORS reasoning.
 #
 # WHO IS ALLOWED
-#   The only browser clients that legitimately call this API are the Flutter app when it is
-#   run in Flutter Web debug mode and the deployed demo front end. Those origins are listed
-#   explicitly. A wildcard is not used: this endpoint runs on free hosting with no auth, so
-#   an open policy would let any page on the internet drive traffic through it and mine the
-#   model's outputs from a victim's browser. The Flutter Android and iOS builds are native
-#   HTTP clients, they never send an Origin header, so restricting origins does not affect
-#   the mobile app that is graded.
+#   The only browser client that legitimately calls this API is the Flutter app in web
+#   debug mode, which must be launched with a pinned port so its origin is predictable:
+#       flutter run -d chrome --web-port 8080
+#   Only the origins listed below are accepted; a page served from any other local port
+#   fails the preflight and is refused. No wildcard and no regex are used: this endpoint
+#   runs on free hosting with no auth, so a looser policy would let other pages drive
+#   traffic through it from a visitor's browser. The Flutter Android and iOS builds are
+#   native HTTP clients, they never send an Origin header, so CORS does not apply to them
+#   and they work regardless of this list.
 #
 # WHAT IS ALLOWED
 #   Methods: GET (metadata and docs), POST (predict and retrain) and OPTIONS (the preflight
@@ -95,16 +97,15 @@ app = FastAPI(
 #   allowing credentials would only widen the attack surface. It is also incompatible with
 #   any future wildcard origin under the CORS spec.
 ALLOWED_ORIGINS = [
-    "http://localhost:8080",       # flutter run -d chrome (default debug port)
+    "http://localhost:8080",       # flutter run -d chrome --web-port 8080
     "http://127.0.0.1:8080",
     "http://localhost:3000",       # local web front end
-    "https://jamb-predictor.onrender.com",  # deployed demo front end
+    "http://127.0.0.1:3000",
 ]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_origin_regex=r"^http://localhost:\d+$",  # Flutter picks a random debug port
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Content-Type", "Accept"],
     allow_credentials=False,
